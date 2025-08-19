@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Банковская карта</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+        }
+        .card-container {
+            display: flex;
+            gap: 20px;
+        }
+        .card {
+            width: 400px;
+            height: 250px;
+            border-radius: 10px;
+            position: relative;
+            background-color: #C0C0C0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+        .sberbank { background-color: #2E8B57; }
+        .tinkoff { background-color: #D4AF37; }
+        .alfa { background-color: #8B0000; }
+        
+        .chip {
+            width: 50px;
+            position: absolute;
+            top: 90px;
+            left: 15%;
+            transform: translateX(-50%);
+        }
+        .account-number {
+            font-size: 1.3em;
+            color: black;
+            text-align: center;
+            margin-top: 150px;
+            position: relative;
+        }
+        .card-number {
+            font-size: 1.3em;
+            color: black;
+            text-align: center;
+            margin-top: 30px;
+            position: relative;
+        }
+        .placeholder {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            color: lightgray;
+            pointer-events: none;
+            font-size: 1em;
+            letter-spacing: 0.4em;
+            text-align: center;
+        }
+        input {
+            border: none;
+            background: transparent;
+            color: black;
+            text-align: center;
+            font-size: 1em;
+            letter-spacing: 0.4em;
+            caret-color: black;
+            position: relative;
+            width: 100%;
+            outline: none;
+            z-index: 1;
+        }
+        input:focus { outline: none; }
+
+        .bank-logo, .payment-logo {
+            position: absolute;
+            width: 50px;
+        }
+        .bank-logo {
+            top: 10px;
+            width: 150px;
+            right: -5%;
+        }
+        .payment-logo {
+            bottom: 10px;
+            width: 100px;
+            right: 10px;
+        }
+
+        .valid-thru {
+            font-size: 0.8em;
+            color: black;
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .valid-thru .label {
+            text-transform: uppercase;
+            color: black;
+            font-size: 0.7em;
+            text-align: right;
+            line-height: 1.2;
+            margin-right: 5px;
+        }
+        
+        .valid-thru input {
+            font-size: 1em;
+            font-weight: bold;
+            width: 60px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            letter-spacing: 0.2em;
+            color: black;
+            outline: none;
+        }
+        .valid-thru input::placeholder {
+            color: lightgray;
+        }
+
+        /* Стиль для названия карты */
+        .card-name {
+            position: absolute;
+            bottom: 30px;
+            left: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: black;
+            text-transform: uppercase;
+            width: 300px;
+            text-align: left;
+        }
+        .card-name input {
+            width: 100%;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: black;
+            background: transparent;
+            border: none;
+            outline: none;
+            text-transform: uppercase;
+            text-align: left;
+            caret-color: black;
+        }
+        .card-name input::placeholder {
+            color: lightgray;
+        }
+
+        /* Инпут для CVC */
+        .cvc-input {
+            position: absolute;
+            left: 55%;
+            transform: translateX(-50%);
+            margin-top: 100px;
+            width: 100px; /* Ширина инпута */
+            text-align: center;
+            font-size: 1em;
+            font-weight: bold;
+            color: black;
+            border: none;
+            background: transparent;
+            outline: none;
+            letter-spacing: 0.2em;
+        }
+
+        .cvc-input::placeholder {
+            color: lightgray;
+        }
+
+        /* Стиль для полосы на пустой карте */
+        .card#emptyCard::before {
+            content: '';
+            position: absolute;
+            bottom: 170px;
+            left: 0;
+            height: 50px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.2); /* По умолчанию, если цвет не задан */
+            transition: background-color 0.3s ease;
+        }
+
+        .noncvc {
+            position: absolute;
+            left: 61%;
+            transform: translateX(-50%);
+            margin-top: 101px;
+            color: white;
+        }
+
+        .card-contact {
+            font-size: 0.7em;
+            position: absolute;
+            left: 61%;
+            transform: translateX(-50%);
+            margin-top: 10px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <!-- Основная карта -->
+        <div class="card" id="card">
+            <img src="pngs/chip.png" alt="Чип" class="chip">
+            <img src="" alt="Банк" id="bankLogo" class="bank-logo" style="display: none;">
+            <img src="" alt="Платежная система" id="paymentLogo" class="payment-logo" style="display: none;">
+            <div class="account-number"></div>
+            <div class="card-number">
+                <input type="text" id="cardNumberInput" maxlength="19" pattern="\d*" value="" />
+                <div class="placeholder" id="placeholder">0000 0000 0000 0000</div>
+            </div>
+            <div class="valid-thru">
+                <div class="label">
+                    <div>VALID</div>
+                    <div>THRU</div>
+                </div>
+                <input type="text" id="expiryDateInput" placeholder="00/00" maxlength="5" pattern="\d{2}/\d{2}" />
+            </div>
+            <div class="card-name">
+                <input type="text" id="cardNameInput" placeholder="UNKNOWN CARD" maxlength="20" oninput="this.value = this.value.replace(/[0-9]/g, '')" />
+            </div>
+        </div>
+
+        <!-- Пустая карта -->
+        <div class="card" id="emptyCard"></div>
+        <input type="text" id="cvcInput" class="cvc-input" maxlength="3" pattern="\d*" placeholder="CVC" oninput="this.value = this.value.replace(/\D/g, '')" />
+        <div class="noncvc">Никому не сообщайте<br>этот код, в том числе<br>сотруднику банка</div>
+        <div class="card-contact">&copy; $harabutdin Bank | 707 или +7 707 777 77-77</div>
+    </div>
+
+    <script>
+        const cardNumberInput = document.getElementById('cardNumberInput');
+        const placeholder = document.getElementById('placeholder');
+        const bankLogo = document.getElementById('bankLogo');
+        const paymentLogo = document.getElementById('paymentLogo');
+        const cardElement = document.getElementById('card');
+        const emptyCard = document.getElementById('emptyCard');
+        const expiryDateInput = document.getElementById('expiryDateInput');
+        const cardNameInput = document.getElementById('cardNameInput');
+        const cvcInput = document.getElementById('cvcInput');
+
+        // Обработка ввода номера карты
+        cardNumberInput.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/\D/g, '');
+            let formattedValue = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+            e.target.value = formattedValue.slice(0, 19);
+
+            // Обновляем плейсхолдер
+            placeholder.style.display = value.length > 0 ? 'none' : 'block';
+
+            // Обновляем логотипы и цвет карты
+            updateLogosAndColors(value);
+        });
+
+        // Форматирование даты действия карты (MM/YY) с проверкой месяца
+        expiryDateInput.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                let month = parseInt(value.slice(0, 2), 10);
+                if (month > 12) month = 12; // Ограничение месяца до 12
+                value = month.toString().padStart(2, '0') + value.slice(2); 
+                value = value.slice(0, 2) + '/' + value.slice(2);
+            }
+            expiryDateInput.value = value.slice(0, 5);
+        });
+
+        function updateLogosAndColors(cardNumber) {
+            bankLogo.style.display = 'none';
+            paymentLogo.style.display = 'none';
+            cardElement.className = 'card';
+            emptyCard.className = 'card';
+
+            let darkColor;
+
+            if (cardNumber.startsWith('5')) {
+                paymentLogo.src = 'pngs/mastercard.png';
+                paymentLogo.style.display = 'block';
+                darkColor = '#2E7B57'; // Темнее для Sberbank
+            } else if (cardNumber.startsWith('4')) {
+                paymentLogo.src = 'pngs/visa.png';
+                paymentLogo.style.display = 'block';
+                darkColor = '#AFAF37'; // Темнее для Tinkoff
+            } else if (cardNumber.startsWith('2202')) {
+                paymentLogo.src = 'pngs/mir.png';
+                bankLogo.src = 'pngs/sberbank.png';
+                paymentLogo.style.display = 'block';
+                bankLogo.style.display = 'block';
+                cardElement.classList.add('sberbank');
+                emptyCard.classList.add('sberbank');
+                darkColor = '#2E7B57'; // Темнее для Sberbank
+            } else if (cardNumber.startsWith('2200')) {
+                paymentLogo.src = 'pngs/mir.png';
+                bankLogo.src = 'pngs/tinkoff.png';
+                paymentLogo.style.display = 'block';
+                bankLogo.style.display = 'block';
+                cardElement.classList.add('tinkoff');
+                emptyCard.classList.add('tinkoff');
+                darkColor = '#AFAF37'; // Темнее для Tinkoff
+            }
+
+            let bankIdentifier = cardNumber.slice(1, 4);
+            if (bankIdentifier === '486') {
+                bankLogo.src = 'pngs/alfa.png';
+                bankLogo.style.display = 'block';
+                cardElement.classList.add('alfa');
+                emptyCard.classList.add('alfa');
+                darkColor = '#7B0000'; // Темнее для Alfa
+            } else if (bankIdentifier === '513') {
+                bankLogo.src = 'pngs/tinkoff.png';
+                bankLogo.style.display = 'block';
+                cardElement.classList.add('tinkoff');
+                emptyCard.classList.add('tinkoff');
+                darkColor = '#AFAF37'; // Темнее для Tinkoff
+            } else if (bankIdentifier === '779') {
+                bankLogo.src = 'pngs/alfa.png';
+                bankLogo.style.display = 'block';
+                cardElement.classList.add('alfa');
+                emptyCard.classList.add('alfa');
+                darkColor = '#7B0000'; // Темнее для Alfa
+            }
+
+            // Обновляем цвет полосы на пустой карте
+            if (darkColor) {
+                emptyCard.style.setProperty('--card-color', darkColor);
+            }
+        }
+
+        // Обработка изменения названия карты
+        cardNameInput.addEventListener('input', (e) => {
+            cardNameInput.value = e.target.value.toUpperCase();
+        });
+
+        cardNumberInput.addEventListener('focus', () => {
+            placeholder.style.display = 'none';
+        });
+
+        cardNumberInput.addEventListener('blur', () => {
+            if (cardNumberInput.value === '') {
+                placeholder.style.display = 'block';
+            }
+        });
+    </script>
+
+</body>
+</html>
